@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Career Copilot</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      color: #202438;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #252b55;
+      color: white;
+      padding: 35px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #d9defe;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 35px auto;
+      padding: 0 18px;
+    }
+
+    .panel {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    }
+
+    h2 {
+      color: #252b55;
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 18px 0 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 14px;
+      border: 1px solid #ccd1df;
+      border-radius: 9px;
+      font: inherit;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: 2px solid #737ee8;
+      border-color: #737ee8;
+    }
+
+    button {
+      background: #525fca;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #3d49a8;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .score {
+      font-size: 42px;
+      font-weight: bold;
+      color: #525fca;
+      margin: 10px 0;
+    }
+
+    .result-section {
+      margin-top: 20px;
+    }
+
+    .result-section h3 {
+      color: #30396f;
+      margin-bottom: 8px;
+    }
+
+    .result-section ul {
+      padding-left: 22px;
+    }
+
+    .result-section li {
+      margin-bottom: 7px;
+    }
+
+    .summary {
+      background: #f1f3ff;
+      padding: 15px;
+      border-radius: 9px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>AI Career Copilot</h1>
+    <p>Your AI-powered resume analysis and career improvement assistant.</p>
+  </header>
+
+  <main>
+
+    <section class="panel">
+      <h2>Analyze Your Resume</h2>
+      <p>
+        Upload your resume content and the job description.
+        The AI will compare them and suggest improvements.
+      </p>
+
+      <label for="resume">Your Resume</label>
+      <textarea
+        id="resume"
+        placeholder="Paste your resume text here..."
+      ></textarea>
+
+      <label for="jobDesc">Job Description</label>
+      <textarea
+        id="jobDesc"
+        placeholder="Paste the job description here..."
+      ></textarea>
+
+      <button id="analyzeBtn" onclick="analyzeResume()">
+        Analyze Resume
+      </button>
+
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="results" class="panel hidden">
+      <h2>Analysis Results</h2>
+
+      <div>
+        <h3>ATS Compatibility Score</h3>
+        <p class="score" id="atsScore">--</p>
+      </div>
+
+      <div class="result-section">
+        <h3>Resume Summary</h3>
+        <p id="summary" class="summary"></p>
+      </div>
+
+      <div class="result-section">
+        <h3>Strengths</h3>
+        <ul id="strengths"></ul>
+      </div>
+
+      <div class="result-section">
+        <h3>Missing Keywords</h3>
+        <ul id="missingKeywords"></ul>
+      </div>
+
+      <div class="result-section">
+        <h3>Suggested Improvements</h3>
+        <ul id="improvements"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    AI Career Copilot | Built with Gemini AI
+  </footer>
+
+  <script>
+    const resumeInput = document.getElementById("resume");
+    const jobInput = document.getElementById("jobDesc");
+    const button = document.getElementById("analyzeBtn");
+    const statusText = document.getElementById("status");
+    const results = document.getElementById("results");
+
+    async function analyzeResume() {
+      const resume = resumeInput.value.trim();
+      const jobDesc = jobInput.value.trim();
+
+      if (!resume || !jobDesc) {
+        statusText.textContent =
+          "Please enter both your resume and the job description.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Analyzing...";
+      statusText.textContent = "Your resume is being analyzed. Please wait.";
+      results.classList.add("hidden");
+
+      try {
+        const response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            resume: resume,
+            jobDesc: jobDesc
+          })
+        });
+
+        const analysis = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            analysis.error || "Something went wrong."
+          );
+        }
+
+        displayResults(analysis);
+
+        statusText.textContent = "Analysis completed successfully!";
+      } catch (error) {
+        statusText.textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Analyze Resume";
+      }
+    }
+
+    function addListItems(elementId, items) {
+      const list = document.getElementById(elementId);
+      list.replaceChildren();
+
+      if (!Array.isArray(items) || items.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "No items available.";
+        list.appendChild(item);
+        return;
+      }
+
+      items.forEach(value => {
+        const item = document.createElement("li");
+        item.textContent = String(value);
+        list.appendChild(item);
+      });
+    }
+
+    function displayResults(data) {
+      const score = Number(data.ats_score);
+
+      if (!Number.isFinite(score) || score < 0 || score > 100) {
+        throw new Error("The AI returned an invalid ATS score.");
+      }
+
+      document.getElementById("atsScore").textContent =
+        score + "/100";
+
+      document.getElementById("summary").textContent =
+        data.summary || "No summary available.";
+
+      addListItems("strengths", data.strengths);
+      addListItems("missingKeywords", data.missing_keywords);
+      addListItems("improvements", data.improvements);
+
+      results.classList.remove("hidden");
+      results.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  </script>
+
+</body>
+</html>
