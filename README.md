@@ -2,6 +2,10 @@
 
 An AI-powered resume analysis and career guidance web application built for the **Apno AI** internship task. It evaluates a candidate's resume against a target job description using Google Gemini, returning a structured ATS compatibility score (0–100), executive summary, strengths, missing keywords, and grounded improvement suggestions without inventing qualifications.
 
+## Live Demo
+- **App:** https://ai-career-copilot-rust.vercel.app
+- **Repository:** https://github.com/Falakmuzaffar-AI12/ai-career-copilot
+
 ## Features
 
 - **ATS Compatibility Scoring (0–100):** Evaluates resume-to-job-description alignment and returns validated JSON output.
