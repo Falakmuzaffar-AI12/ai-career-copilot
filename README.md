@@ -116,3 +116,4 @@ High-traffic Gemini endpoints can occasionally return `503` or `429`. `api/analy
 ## Internship Context
 
 Built as the final task for the **Apno AI** internship program.
+Built by **Falak Muzaffar**
